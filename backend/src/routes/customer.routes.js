@@ -1,0 +1,10 @@
+const express = require('express');
+const router  = express.Router();
+const ctrl    = require('../controllers/customer.controller');
+const { protect, checkPermission } = require('../middleware/auth.middleware');
+router.use(protect);
+router.get('/stats', checkPermission('customers'), ctrl.getStats);
+router.get('/:id/ledger', checkPermission('ledgers'), ctrl.getOne);
+router.route('/').get(checkPermission('customers'),ctrl.getAll).post(checkPermission('customers'),ctrl.create);
+router.route('/:id').get(checkPermission('customers'),ctrl.getOne).put(checkPermission('customers'),ctrl.update).delete(checkPermission('customers'),ctrl.remove);
+module.exports = router;

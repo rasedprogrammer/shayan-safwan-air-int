@@ -1,0 +1,11 @@
+const express = require('express');
+const router  = express.Router();
+const ctrl    = require('../controllers/report.controller');
+const { protect, checkPermission } = require('../middleware/auth.middleware');
+router.use(protect, checkPermission('reports'));
+router.get('/daily-sales',          ctrl.dailySales);
+router.get('/ledger-summary',       ctrl.ledgerSummary);
+router.get('/income-statement',     ctrl.incomeStatement);
+router.get('/customer-outstanding', ctrl.customerOutstanding);
+router.get('/trial-balance',        ctrl.trialBalance);
+module.exports = router;

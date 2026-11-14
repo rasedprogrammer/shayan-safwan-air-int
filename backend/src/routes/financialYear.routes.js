@@ -1,0 +1,10 @@
+const express = require('express');
+const router  = express.Router();
+const ctrl    = require('../controllers/financialYear.controller');
+const { protect, authorize } = require('../middleware/auth.middleware');
+router.use(protect);
+router.get('/active', ctrl.getActive);
+router.route('/').get(ctrl.getAll).post(authorize('admin'), ctrl.create);
+router.put('/:id/activate', authorize('admin'), ctrl.activate);
+router.put('/:id/close',    authorize('admin'), ctrl.close);
+module.exports = router;
