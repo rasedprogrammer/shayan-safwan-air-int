@@ -14,7 +14,7 @@ exports.getAll = async (req, res, next) => {
 
     const { skip } = paginateQuery(query, page, limit);
     const [ledgers, total] = await Promise.all([
-      Ledger.find(query).populate('customer','name accountCode').populate('createdBy','name').sort({ date: -1 }).skip(skip).limit(+limit),
+      Ledger.find(query).populate('customer','name accountCode').populate('createdBy','name').sort({ docNo: -1, _id: -1 }).skip(skip).limit(+limit),
       Ledger.countDocuments(query),
     ]);
     ApiResponse.paginated(res, ledgers, total, page, limit);

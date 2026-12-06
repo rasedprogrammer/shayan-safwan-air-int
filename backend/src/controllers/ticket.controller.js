@@ -25,7 +25,7 @@ exports.getAll = async (req, res, next) => {
 
     const { skip } = paginateQuery(query, page, limit);
     const [tickets, total] = await Promise.all([
-      Ticket.find(query).populate('customer','name accountCode').populate('createdBy','name').sort({ issueDate: -1 }).skip(skip).limit(+limit),
+      Ticket.find(query).populate('customer','name accountCode').populate('createdBy','name').sort({ ticketNumber: -1 }).skip(skip).limit(+limit),
       Ticket.countDocuments(query),
     ]);
 

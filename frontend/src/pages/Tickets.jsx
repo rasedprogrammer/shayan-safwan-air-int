@@ -29,6 +29,10 @@ export default function Tickets() {
   const [cancelling, setCancelling] = useState(null)
   const [busy, setBusy] = useState(false)
 
+  const sortedRows = [...rows].sort(
+  (a, b) => new Date(b.ticketNumber) - new Date(a.ticketNumber)
+)
+
   const confirmCancel = async () => {
     setBusy(true)
     try {
@@ -168,7 +172,7 @@ export default function Tickets() {
             />
           </FilterBar>
 
-          <DataTable columns={columns} rows={rows} loading={loading} emptyText="No tickets found." />
+          <DataTable columns={columns} rows={sortedRows} loading={loading} emptyText="No tickets found." />
           <Pagination pagination={pagination} onPageChange={setPage} />
         </CardContent>
       </Card>
