@@ -40,19 +40,51 @@ export function printVoucher(v) {
   )
 }
 
-export function printStatement(customer, ledgers) {
-  const rows = ledgers.map((l) => [
-    formatDate(l.date),
-    l.docNo,
-    l.description || "",
-    l.transactionType === "debit" ? formatCurrency(l.amount) : "—",
-    l.transactionType === "credit" ? formatCurrency(l.amount) : "—",
-    formatCurrency(l.balance),
-  ])
+
+export function printStatement(customer, ledgers, previousBalance = 0) {
+  let runningBalance = Number(previousBalance || 0);
+
+  // Previous balance row
+  const rows = [
+    [
+      "",
+      "",
+      "Previous Balance",
+      "—",
+      "—",
+      formatCurrency(runningBalance),
+    ],
+    ...ledgers.map((l) => {
+      const amount = Number(l.amount || 0);
+
+      if (l.transactionType === "debit") {
+        runningBalance += amount;
+      } else {
+        runningBalance -= amount;
+      }
+
+      return [
+        formatDate(l.date),
+        l.docNo,
+        l.description || "",
+        l.transactionType === "debit"
+          ? formatCurrency(amount)
+          : "—",
+        l.transactionType === "credit"
+          ? formatCurrency(amount)
+          : "—",
+        formatCurrency(runningBalance),
+      ];
+    }),
+  ];
+
   printHtml(
     `Ledger Statement - ${customer?.name || ""} (${customer?.accountCode || ""})`,
-    tableHtml(["Date", "Doc no.", "Description", "Debit", "Credit", "Balance"], rows) +
-      `<div class="total">Current balance: ${esc(formatCurrency(customer?.currentBalance))}</div>`,
+    tableHtml(
+      ["Date", "Doc no.", "Description", "Debit", "Credit", "Balance"],
+      rows
+    ) +
+      `<div class="total">Closing balance: ${esc(formatCurrency(customer?.currentBalance ?? 0))}</div>`,
     COMPANY
-  )
+  );
 }

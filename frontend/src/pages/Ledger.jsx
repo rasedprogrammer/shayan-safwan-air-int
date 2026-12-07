@@ -65,8 +65,19 @@ export default function Ledger() {
 
   const printCustomerStatement = async () => {
     try {
-      const res = await ledgerService.byCustomer(params.customer)
-      printStatement(res.data.customer, res.data.ledgers)
+      // const res = await ledgerService.byCustomer(params.customer)
+      const res = await ledgerService.byCustomer(params.customer, {
+      ...(params.startDate && { startDate: params.startDate }),
+      ...(params.endDate && { endDate: params.endDate }),
+    })
+
+
+
+      printStatement(
+        res.data.customer, 
+        res.data.ledgers,
+        res.data.previousBalance
+      )
     } catch (e) {
       toast.error(getErrorMessage(e))
     }

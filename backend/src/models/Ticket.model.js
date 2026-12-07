@@ -32,7 +32,7 @@ ticketSchema.pre('save', async function(next) {
   if (this.isNew && !this.ticketNumber) {
     const count = await this.constructor.countDocuments();
     const year  = new Date().getFullYear();
-    this.ticketNumber = `TKT${year}${String(count + 1).padStart(6,'0')}`;
+    this.ticketNumber = `TKT${year}${String(count + 2).padStart(6,'0')}`;
   }
   next();
 });

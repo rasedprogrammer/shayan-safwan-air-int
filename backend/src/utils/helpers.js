@@ -19,11 +19,22 @@ exports.buildSearchQuery = (search, fields) => {
   return { $or: fields.map(f => ({ [f]: { $regex: search, $options: 'i' } })) };
 };
 
+
 exports.buildDateFilter = (field, from, to) => {
   if (!from && !to) return {};
+
   const filter = {};
-  if (from) filter.$gte = new Date(from);
-  if (to)   filter.$lte = new Date(to);
+
+  if (from) {
+    filter.$gte = new Date(from);
+  }
+
+  if (to) {
+    const endDate = new Date(to);
+    endDate.setHours(23, 59, 59, 999);
+    filter.$lte = endDate;
+  }
+
   return { [field]: filter };
 };
 

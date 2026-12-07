@@ -5,8 +5,13 @@ const errorHandler = (err, req, res, next) => {
 
   // Mongoose duplicate key
   if (err.code === 11000) {
-    const field = Object.keys(err.keyValue)[0];
+    const field = Object.keys(err.keyValue || err.keyPattern || {})[0];
+
+    if (field === 'ticketNumber') {
     error = ApiError.conflict(`${field} already exists`);
+    } else {
+      error = ApiError.conflict(`${field || 'Value'} already exists`);
+    }
   }
 
   // Mongoose validation error

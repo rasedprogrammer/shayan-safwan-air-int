@@ -38,14 +38,52 @@ exports.create = async (req, res, next) => {
   } catch (err) { next(err); }
 };
 
+
 exports.getByCustomer = async (req, res, next) => {
   try {
     const { startDate, endDate } = req.query;
-    const query = { customer: req.params.customerId, ...buildDateFilter('date', startDate, endDate) };
-    const ledgers  = await Ledger.find(query).sort({ date: 1 });
-    const customer = await Customer.findById(req.params.customerId);
-    ApiResponse.success(res, { customer, ledgers, currentBalance: customer?.currentBalance });
-  } catch (err) { next(err); }
+    const customerId = req.params.customerId;
+
+    const customer = await Customer.findById(customerId);
+
+    if (!customer) {
+      return next(ApiError.notFound('Customer not found'));
+    }
+
+    // Calculate previous balance before start date
+    let previousBalance = 0;
+
+    if (startDate) {
+      const previousLedgers = await Ledger.find({
+        customer: customerId,
+        date: { $lt: new Date(startDate) },
+      }).select('transactionType amount');
+
+      previousBalance = previousLedgers.reduce((balance, ledger) => {
+        return ledger.transactionType === 'debit'
+          ? balance + ledger.amount
+          : balance - ledger.amount;
+      }, 0);
+    }
+
+    // Get filtered ledger entries
+    const query = {
+      customer: customerId,
+      ...buildDateFilter('date', startDate, endDate),
+    };
+
+    const ledgers = await Ledger.find(query).sort({ date: 1, _id: 1 });
+
+    ApiResponse.success(res, {
+      customer,
+      ledgers,
+      previousBalance,
+      currentBalance: customer.currentBalance,
+    });
+
+  } catch (err) {
+    next(err);
+  }
 };
 
 exports.remove = async (req, res, next) => {
